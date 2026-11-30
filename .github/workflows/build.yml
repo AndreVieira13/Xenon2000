@@ -32,9 +32,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            autoconf automake libtool pkg-config \
-            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
-            libxss-dev libxkbcommon-dev libwayland-dev \
+            autoconf autoconf-archive automake libtool pkg-config python3-venv \
+            libx11-dev libxext-dev libxft-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libxss-dev libxkbcommon-dev libwayland-dev libibus-1.0-dev \
             libegl1-mesa-dev libgl1-mesa-dev
 
       - name: Install vcpkg
