@@ -18,10 +18,17 @@
 
 namespace engine {
 
+struct ApplicationConfig {
+    std::string title{"2D Game"};
+    int width{800};
+    int height{600};
+};
+
 class Application {
 public:
     // Initializes SDL3, OpenGL 3.3 Core window/context, GLAD, input, and OpenGLRenderer.
     // Throws std::invalid_argument on invalid dimensions or InitError on platform failure.
+    explicit Application(const ApplicationConfig& config);
     Application(const std::string& title, int width, int height);
 
     // Tears down level, renderer, input, cached GPU resources, and SDL/OpenGL in reverse order.
@@ -38,8 +45,14 @@ public:
     // Runs the main game loop (poll events -> sample input -> update -> render -> swap) until quit.
     void run();
 
+    // Convenience overload: installs firstLevel and runs the main game loop until quit.
+    void run(std::unique_ptr<Level> firstLevel);
+
     // Provides access to the shared texture and shader cache.
     ResourceManager& getResources() noexcept { return resources_; }
+
+    // Provides access to the engine's input manager.
+    InputManager& getInput() noexcept { return input_; }
 
     // Returns the window width in pixels.
     int getWidth() const noexcept { return width_; }

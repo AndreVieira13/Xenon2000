@@ -57,12 +57,9 @@ using GamepadPtr = std::unique_ptr<SDL_Gamepad, SDLDeleter>;
 // RAII scope guard for SDL_Init() and SDL_Quit().
 class SDLSystem {
 public:
-    // Initializes the requested SDL3 subsystems or throws InitError on failure.
-    explicit SDLSystem(SDL_InitFlags flags) {
-        if (!SDL_Init(flags)) {
-            throw InitError{};
-        }
-    }
+    // Marks main as handled by the engine (SDL_SetMainReady) and initializes SDL3 subsystems.
+    // Defined in Application.cpp so <SDL3/SDL_main.h> is included in only one translation unit.
+    explicit SDLSystem(SDL_InitFlags flags);
 
     // Shuts down all initialized SDL3 subsystems when this guard leaves scope.
     ~SDLSystem() {

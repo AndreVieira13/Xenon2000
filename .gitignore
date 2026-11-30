@@ -1,7 +1,13 @@
+# CMake / vcpkg
 build*/
 out/
+vcpkg_installed/
+CMakeUserPresets.json
+
+# IDEs & OS
 .vs/
 .vscode/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
 .DS_Store
-CMakeUserPresets.json
-vcpkg_installed/

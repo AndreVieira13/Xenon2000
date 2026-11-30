@@ -4,6 +4,7 @@
 set(ENGINE_PUBLIC_HEADERS
     "${CMAKE_CURRENT_SOURCE_DIR}/include/engine/Actor.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/engine/Application.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/engine/Game.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/engine/InputManager.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/engine/Level.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/engine/Renderer.h"
@@ -24,6 +25,7 @@ set(ENGINE_PRIVATE_HEADERS
 set(ENGINE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Actor.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Application.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/EntryPoint.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/InputManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Level.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/OpenGLRenderer.cpp"
@@ -35,13 +37,20 @@ set(ENGINE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vector2D.cpp"
 )
 
+# Listed so they show up in the IDE; OpenGL compiles them at run time.
+set(ENGINE_SHADERS
+    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/sprite.vert"
+    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/sprite.frag"
+)
+
 add_library(Engine STATIC
     ${ENGINE_PUBLIC_HEADERS}
     ${ENGINE_PRIVATE_HEADERS}
     ${ENGINE_SOURCES}
+    ${ENGINE_SHADERS}
 )
 
-# Expose only engine/include/ publicly; SDL3, GLAD, OpenGL, Box2D and GLM stay PRIVATE
+# Expose only engine/include/ publicly; SDL3, GLAD, Box2D and GLM stay PRIVATE
 target_include_directories(Engine
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -52,25 +61,27 @@ target_include_directories(Engine
 target_link_libraries(Engine
     PRIVATE
         SDL3::SDL3
-        glad
-        OpenGL::GL
         box2d::box2d
+        glad::glad
         glm::glm
 )
 
-if(MSVC)
-    target_compile_options(Engine PRIVATE /W4)
-else()
-    target_compile_options(Engine PRIVATE -Wall -Wextra)
-endif()
+enable_warnings(Engine)
 
-# Expose engine shader directory path so any game target linking Engine can copy them
-set_target_properties(Engine PROPERTIES
-    ENGINE_SHADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/shaders"
-)
+# Helper function any game target can call to copy engine shaders next to its executable
+set(ENGINE_SHADER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/shaders" CACHE INTERNAL "")
+
+function(engine_add_runtime_files target)
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${ENGINE_SHADER_DIR}"
+            "$<TARGET_FILE_DIR:${target}>/shaders"
+    )
+endfunction()
 
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES
     ${ENGINE_PUBLIC_HEADERS}
     ${ENGINE_PRIVATE_HEADERS}
     ${ENGINE_SOURCES}
+    ${ENGINE_SHADERS}
 )

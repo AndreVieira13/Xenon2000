@@ -7,14 +7,36 @@
 #include "OpenGLRenderer.h"
 #include "SDLWrappers.h"
 #include <SDL3/SDL.h>
+#define SDL_MAIN_HANDLED // Do not let SDL redefine main(); the engine owns main() in EntryPoint.cpp
+#include <SDL3/SDL_main.h>
 #include <glad/glad.h>
 #include <algorithm>
+#include <cstring>
 #include <stdexcept>
 
 namespace engine {
 
+// Tells SDL that the engine starts the program itself via EntryPoint.cpp's main(),
+// then initializes the requested SDL3 subsystems.
+SDLSystem::SDLSystem(SDL_InitFlags flags) {
+    SDL_SetMainReady();
+    if (!SDL_Init(flags)) {
+        throw InitError{};
+    }
+}
+
 namespace {
 constexpr float kMaxDeltaTime = 0.25f;
+
+// Adapts SDL3's SDL_FunctionPointer return type to GLADloadproc (void*) without
+// triggering GCC/Clang -Wcast-function-type or -Wpedantic warnings.
+void* loadGLProc(const char* name) {
+    const SDL_FunctionPointer fn = SDL_GL_GetProcAddress(name);
+    static_assert(sizeof(void*) == sizeof(fn));
+    void* ptr = nullptr;
+    std::memcpy(&ptr, &fn, sizeof(ptr));
+    return ptr;
+}
 } // namespace
 
 // Private platform implementation owning SDL3, the OS window, and the OpenGL context.
@@ -31,7 +53,7 @@ struct Application::Impl {
         , window{createGLWindow(title, width, height)}
         , glContext{window.get()} {
         // Resolve all OpenGL 3.3 Core function pointers from the active graphics driver via GLAD.
-        if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress))) {
+        if (!gladLoadGLLoader(loadGLProc)) {
             throw InitError{"Failed to initialize GLAD"};
         }
         SDL_GL_SetSwapInterval(1);
@@ -52,6 +74,9 @@ private:
         return Window{title, width, height, SDL_WINDOW_OPENGL};
     }
 };
+
+Application::Application(const ApplicationConfig& config)
+    : Application{config.title, config.width, config.height} {}
 
 // Initializes platform subsystems (impl_) first so InputManager can immediately query gamepads
 // and OpenGLRenderer can compile shaders and create GPU buffers safely.
@@ -75,6 +100,11 @@ void Application::setLevel(std::unique_ptr<Level> level) {
     if (level_) {
         level_->onLoad(resources_);
     }
+}
+
+void Application::run(std::unique_ptr<Level> firstLevel) {
+    setLevel(std::move(firstLevel));
+    run();
 }
 
 // Runs the main loop until the user closes the window or presses Quit (Escape):
