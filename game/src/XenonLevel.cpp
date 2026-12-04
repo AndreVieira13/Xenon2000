@@ -34,9 +34,6 @@ void XenonLevel::onLoad(engine::ResourceManager& resources) {
 
     spawnSpaceship(0.0f);
 
-    spawnLoner(-32.0f, getHeight() - 90.0f, 120.0f);
-    spawnLoner(getWidth() + 32.0f, getHeight() - 160.0f, -120.0f);
-    spawnRusher(getWidth() * 0.5f, getHeight() + 40.0f, 150.0f);
 }
 
 // Advances parallax UV offsets, monitors player death to schedule respawning, triggers
