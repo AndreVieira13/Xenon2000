@@ -43,10 +43,14 @@ The repository is split into two independent CMake targets so the engine can be 
   echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.zshrc   # ~/.bashrc on Linux
   ```
 
-### Configure & Build (using CMake Presets)
+### Clone, Configure & Build (using CMake Presets)
 vcpkg automatically reads `vcpkg.json` and installs `sdl3`, `box2d`, `glm`, and `glad` (`gl-api-33`) during configure:
 
 ```bash
+# Clone the repository
+git clone https://github.com/AndreVieira13/Xenon2000.git
+cd Xenon2000
+
 # Default build (Visual Studio on Windows, Make/Ninja on Linux/macOS)
 cmake --preset default
 cmake --build --preset debug
